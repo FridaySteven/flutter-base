@@ -1,0 +1,16 @@
+{
+  "APP_NAME": "Flutter Base",
+  "API_BASE_URL": "",
+  "INTERNET_PROBE_URL": "https://www.gstatic.com/generate_204",
+  "INTERNET_PROBE_EXPECTED_STATUS_CODE": 204,
+  "NETWORK_TIMEOUT_SECONDS": 20,
+  "ENABLE_NETWORK_LOGGING": false,
+  "ENABLE_INTERNET_STATUS_BANNER": true,
+  "ENABLE_APP_UPDATE": false,
+  "APP_UPDATE_TYPE": "optional",
+  "APP_UPDATE_ANDROID_ID": "",
+  "APP_UPDATE_IOS_ID": "",
+  "APP_UPDATE_STORE_COUNTRY": "my",
+  "APP_UPDATE_TEST_VERSION": "",
+  "DEFAULT_LOCALE": "en"
+}

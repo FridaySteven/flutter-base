@@ -1,0 +1,20 @@
+{
+  "projectName": "shop_app",
+  "displayName": "Shop App",
+  "organization": "com.company",
+  "androidApplicationId": "com.company.shop",
+  "iosBundleId": "com.company.shop",
+  "destination": "D:/projects/shop_app",
+  "apiBaseUrl": "",
+  "internetProbeUrl": "https://www.gstatic.com/generate_204",
+  "expectedProbeStatusCode": 204,
+  "updateAndroidId": "",
+  "updateIosId": "",
+  "storeCountry": "my",
+  "updateType": "optional",
+  "defaultLocale": "en",
+  "mediaEnabled": false,
+  "mediaPhotoLibraryUsageDescription": "",
+  "mediaCameraUsageDescription": "",
+  "mediaMicrophoneUsageDescription": ""
+}
