@@ -25,6 +25,8 @@ For a step-by-step guide with working folders, file locations, commands, and con
 - A neutral example screen showing the shared settings and connection state.
 - A component gallery with categorized examples of shared controls, forms, dialogs, media, navigation, and motion.
 - Shared forms, selection fields, confirmation dialogs, media inputs, image viewing, and avatar display, with an interactive profile demo.
+- Failed network images retry automatically, optionally on tap, and when the connection returns; their fallback stays visible until an image loads successfully.
+- Separate configurable send/receive timeouts for multipart file uploads, while ordinary requests keep their shorter timeout.
 - Camera, gallery, and document selection in this base's demo. Generated apps opt in to native media integration with `mediaEnabled`.
 
 Product-specific data models, Firebase, provider authentication, messaging, realtime, uploads, advanced media editing/playback, KYC, wallet flows, product-specific native bridges, and previous branding are not included. Add integrations when the new app needs them. Networking does not prescribe a backend response envelope or business data model.
@@ -156,8 +158,13 @@ Update `config/app.json` for the app's backend, connectivity probe, store target
 | `APP_UPDATE_ANDROID_ID`, `APP_UPDATE_IOS_ID`, `APP_UPDATE_STORE_COUNTRY` | This app's store lookup targets and country. |
 | `DEFAULT_LOCALE` | Initial language before the user saves a choice. |
 | `NETWORK_TIMEOUT_SECONDS`, `ENABLE_NETWORK_LOGGING` | Request timeout and optional development logging. |
+| `UPLOAD_SEND_TIMEOUT_SECONDS`, `UPLOAD_RECEIVE_TIMEOUT_SECONDS` | Multipart file upload send/receive timeouts; defaults to `5400` / `60` seconds. The connection timeout remains `NETWORK_TIMEOUT_SECONDS`. |
 
 The generator enables the update master switch when a store target is supplied. If adding store IDs afterward, also enable `ENABLE_APP_UPDATE`. Restart/rebuild with the define file after changing it; hot reload is not a way to replace compile-time values. Saved language/theme choices override their initial defaults where applicable.
+
+The upload interceptor applies to `FormData` containing files on both shared Dio clients. It preserves request-specific send/receive timeouts that differ from the ordinary default. Multipart forms without files and ordinary requests retain their normal timeouts. This does not add upload endpoints or a chunk-upload protocol.
+
+`AppNetworkImage`, `AppImage`, and `AppAvatar` expose `enableTapRetry` (default `false`). Tap retry is disabled throughout the base so failed images do not consume parent actions. Developers can opt in with `enableTapRetry: true` for an image that should handle retry taps. Editable avatars always give `onEdit` precedence over tap retry. Automatic and connection-recovery retries remain enabled in either case.
 
 Do not put private API keys, server credentials, signing passwords, or other secrets in either config file. Values compiled into a client application are accessible to its users.
 
@@ -185,7 +192,7 @@ The starter keeps Home and a pushed Settings page. Home pulls to refresh the con
 | `AppStatusBarScrollToTop` / `AppScrollToTopBoundary` | The host scrolls only visible eligible iOS content; use a boundary to pause handling during a custom transition. Keep one host for the app lifetime. |
 | `SwipeBackGestureRegion` | Set `enabled: false` around horizontal controls that own their gestures. `AppSwitch` already does this. |
 | `AppTabSwipeBackRegion` / `AppNestedTabView` | Allow route back-swiping from a settled first tab while preserving other tab swipes and retained scroll positions. Opt in with `allowSwipeBackFromFirstTab`. |
-| `InteractiveSlidePushSession` / `InteractiveSlidePushRoute` | Optional finger-driven forward navigation for a feature that supplies its own gesture trigger. |
+| `InteractiveSlidePushSession` / `InteractiveSlidePushRoute` | Optional finger-driven forward navigation for a feature that supplies its own gesture trigger. Use `InteractiveSlidePushSession.onCommit` to defer a navigation callback until release; cancellation leaves navigation unchanged. |
 | `AppRefreshScrollView` | Use slivers, or `.builder` for an existing clamping scrollable. Its refresh Future must cover the work. |
 | `AppPullRefreshIndicator` | Pass to the builder constructor's `pullIndicatorBuilder` for localized pull/release feedback. Position it below any fixed header. |
 | `AppRefreshTabLabel` | Replace a tab's text with a spinner during refresh while preserving its label and layout. Set `showRefreshIndicator: false` on the scroll view when showing progress in the tab. |
@@ -223,9 +230,25 @@ fvm flutter analyze
 
 Builds and device testing are separate checks when needed. SDK upgrades are also separate work: this cleanup keeps the existing 3.44.9 pin. Bring useful fixes back into the base intentionally, and copy them into existing apps only after reviewing their local changes.
 
+The October 4, 2026 sync reviewed `flutter_sople` staging changes from September 24 through October 3 (`50599ab..026a1c8`), preserving the earlier October 2 sync. The reusable changes covered by this review are:
+
+| Source commit | Base behavior |
+| --- | --- |
+| `ec4f253` | Keep the revealed page stationary throughout an interactive swipe-back and its release animation. |
+| `2fb1249` | Offer a commit-only gesture callback for apps that reuse an existing route; cancellation does not navigate. |
+| `4d15623` | Give multipart file uploads configurable send/receive timeouts. |
+| `f7d9187`, `306cd62`, `5b3d875` | Retry failed network images on recovery with a persistent fallback, bounded automatic retries, and optional tap retry (disabled by default). Already covered by the earlier sync. |
+| `84153a1` | Enable generated resource values in the optional Android flavor setup example for AGP 9. |
+| `7e0f174` | Disable text fields and their auxiliary controls together; already supported by the base's `AppTextField`. |
+| `078e5c7` | Explicitly disable Metal API validation in the iOS Runner launch scheme, including newly generated apps. Enable it in Xcode when diagnosing Metal rendering issues. |
+
+The base already uses AGP `9.0.1` and Gradle `9.1.0` from the reviewed Android update, and has no broad ProGuard keep rules to remove. No Android code change was needed. Sople-specific R8 rules, Sumsub adjustments, CocoaPods/iOS 15 settings, release identities, Shorebird registration, authentication/session coordination, account caches, notifications, chat, publishing/chunk-upload endpoints, feed caches, and patched media playback were not copied: their corresponding features and dependencies are absent from the base. The base retains its fresh native scaffold, Swift Package Manager setup, and neutral configuration. Image recovery uses Flutter's memory cache without adding Sople's disk-cache dependency. The adaptation also resets stale image-stream errors when the URL or decoded size changes, including after a late error that retained a successful frame.
+
 ## Validation scope
 
-The base and a temporary app produced by the generator both passed code generation and Flutter analysis. Generated native IDs, names, and configuration were inspected, and an existing destination was rejected. The installed AI skill passed its structure validator. No native build, web build, or device validation was performed.
+The October 2 sync passed localization/router generation and Flutter analysis in the base. The generator's dry-run passed, and a temporary app with `mediaEnabled: false` passed dependency resolution, code generation, and analysis. Its upload timeout configuration, copied shared fixes, optional-media omission, package imports, and native IDs were inspected. No native build, web build, test suite, or device validation was performed.
+
+The October 4 sync passed `fvm flutter analyze` in the base and a generator dry-run. A newly generated app with `mediaEnabled: false` also passed dependency resolution, localization/router generation, and analysis. Both iOS schemes parsed successfully with Metal API validation disabled and their Debug/Profile/Release configurations preserved; the generated Android/iOS identities and absence of an inherited signing team were verified. Native builds and device behavior remain unvalidated.
 
 ## Contributing
 

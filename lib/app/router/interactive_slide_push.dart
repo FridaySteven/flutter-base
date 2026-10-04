@@ -9,17 +9,33 @@ import 'package:flutter/scheduler.dart';
 /// Create this from the gesture callback, before pushing the typed route. The
 /// route attaches later, so updates and a release can arrive before its build.
 final class InteractiveSlidePushSession {
-  InteractiveSlidePushSession(this._navigator) {
+  InteractiveSlidePushSession(this._navigator) : _onCommit = null {
+    _navigator.didStartUserGesture();
+  }
+
+  /// Defers navigation until release, without pushing a provisional page.
+  ///
+  /// Progress is recorded for the gesture's commit threshold, but does not
+  /// produce a live transition preview. Cancelling leaves navigation unchanged.
+  /// The navigator gesture ends before the callback runs, so it can await a
+  /// pushed route's result without blocking input on that route. [done] still
+  /// waits for the callback to complete.
+  InteractiveSlidePushSession.onCommit(
+    this._navigator, {
+    required Future<void> Function() this._onCommit,
+  }) {
     _navigator.didStartUserGesture();
   }
 
   final NavigatorState _navigator;
+  final Future<void> Function()? _onCommit;
   final Completer<void> _done = Completer<void>();
   InteractiveSlidePushRoute<dynamic>? _route;
   double _progress = 0;
   bool _released = false;
   bool _commit = false;
   bool _finished = false;
+  bool _gestureStopped = false;
 
   double get progress => _route?._progress ?? _progress;
   bool get isAttached => _route != null;
@@ -38,7 +54,9 @@ final class InteractiveSlidePushSession {
     _released = true;
     _commit = commit;
     final route = _route;
-    if (route != null) {
+    if (_onCommit != null && commit) {
+      _afterBuild(() => unawaited(_runCommit()));
+    } else if (route != null) {
       _afterBuild(route._settle);
     } else if (!commit) {
       // A guard may still be resolving. Keep the cancelled state so a late
@@ -50,6 +68,18 @@ final class InteractiveSlidePushSession {
   }
 
   Future<void> cancel() => finish(commit: false);
+
+  Future<void> _runCommit() async {
+    if (_finished) return;
+    _stopGesture();
+    try {
+      await _onCommit!();
+      _progress = 1;
+      _complete();
+    } catch (error, stackTrace) {
+      _complete(error: error, stackTrace: stackTrace);
+    }
+  }
 
   /// Ends a push rejected by the router or its guards.
   void reject() {
@@ -83,13 +113,23 @@ final class InteractiveSlidePushSession {
     _complete();
   }
 
-  void _complete() {
+  void _complete({Object? error, StackTrace? stackTrace}) {
     if (_finished) return;
     _finished = true;
     _afterBuild(() {
-      if (_navigator.mounted) _navigator.didStopUserGesture();
-      _done.complete();
+      _stopGesture();
+      if (error == null) {
+        _done.complete();
+      } else {
+        _done.completeError(error, stackTrace);
+      }
     });
+  }
+
+  void _stopGesture() {
+    if (_gestureStopped) return;
+    _gestureStopped = true;
+    if (_navigator.mounted) _navigator.didStopUserGesture();
   }
 }
 

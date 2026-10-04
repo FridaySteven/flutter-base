@@ -1,6 +1,7 @@
 {
   "@@locale": "zh",
   "mediaImageUnavailable": "图片不可用",
+  "mediaRetryImage": "重新加载图片",
   "mediaEditAvatar": "更换头像",
   "mediaImagePosition": "第 {current} 张，共 {total} 张",
   "mediaPreviousImage": "上一张图片",
@@ -114,7 +115,7 @@
   "demoDocuments": "文档",
   "demoDocumentsHint": "PDF 或文本文件，最多 3 项，每项不超过 10 MiB。",
   "demoNetworkImage": "网络图片与查看器",
-  "demoNetworkImageHint": "输入 HTTPS 图片地址，体验加载、默认占位与全屏缩放。仅在点击加载图片后发起请求。",
+  "demoNetworkImageHint": "输入 HTTPS 图片地址，体验加载与全屏缩放。图片加载失败后会自动重试，网络恢复时也会重试。点击加载图片后开始请求。",
   "demoImageUrl": "图片地址",
   "demoImageUrlError": "请输入有效的 HTTPS 地址。",
   "demoLoadImage": "加载图片",

@@ -9,6 +9,8 @@ final class AppConfig {
     this.internetProbeUrl = 'https://www.gstatic.com/generate_204',
     this.internetProbeExpectedStatusCode = 204,
     this.networkTimeout = const Duration(seconds: 20),
+    this.uploadSendTimeout = const Duration(minutes: 90),
+    this.uploadReceiveTimeout = const Duration(seconds: 60),
     this.enableNetworkLogging = false,
     this.enableInternetStatusBanner = true,
     this.enableAppUpdate = false,
@@ -47,6 +49,18 @@ final class AppConfig {
           defaultValue: 20,
         ),
       ),
+      uploadSendTimeout: const Duration(
+        seconds: int.fromEnvironment(
+          'UPLOAD_SEND_TIMEOUT_SECONDS',
+          defaultValue: 5400,
+        ),
+      ),
+      uploadReceiveTimeout: const Duration(
+        seconds: int.fromEnvironment(
+          'UPLOAD_RECEIVE_TIMEOUT_SECONDS',
+          defaultValue: 60,
+        ),
+      ),
       enableNetworkLogging: const bool.fromEnvironment(
         'ENABLE_NETWORK_LOGGING',
       ),
@@ -81,7 +95,16 @@ final class AppConfig {
   /// Select an endpoint reachable in your app's target regions.
   final String internetProbeUrl;
   final int internetProbeExpectedStatusCode;
+
+  /// Default connection, send, and receive timeout for ordinary requests.
   final Duration networkTimeout;
+
+  /// Send timeout for multipart requests containing files.
+  final Duration uploadSendTimeout;
+
+  /// Receive timeout after a multipart file upload.
+  final Duration uploadReceiveTimeout;
+
   final bool enableNetworkLogging;
   final bool enableInternetStatusBanner;
   final bool enableAppUpdate;

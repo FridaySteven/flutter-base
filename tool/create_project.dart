@@ -837,10 +837,12 @@ Future<void> _configureAndroid(
   );
   await newActivity.parent.create(recursive: true);
   await newActivity.writeAsString(activitySource);
-  final sameActivityPath = Platform.isWindows
-      ? oldActivity.path.toLowerCase() == newActivity.path.toLowerCase()
-      : oldActivity.path == newActivity.path;
-  if (!sameActivityPath) {
+  // Case-only package changes can alias the same file on macOS and Windows.
+  final sameActivity = await FileSystemEntity.identical(
+    oldActivity.path,
+    newActivity.path,
+  );
+  if (!sameActivity) {
     await oldActivity.delete();
   }
 
@@ -930,6 +932,28 @@ Future<void> _configureIos(Directory destination, _ProjectConfig config) async {
     '',
   );
   await project.writeAsString(configured);
+  final scheme = File.fromUri(
+    destination.uri.resolve(
+      'ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme',
+    ),
+  );
+  var schemeSource = _replaceExact(
+    await scheme.readAsString(),
+    RegExp(r'   version = "1\.3">'),
+    '   version = "1.7">',
+    'iOS scheme format version',
+  );
+  // Match the base's debug setting without copying native project identities.
+  schemeSource = _replaceExact(
+    schemeSource,
+    RegExp(r'   </LaunchAction>'),
+    '      <MetalAPIValidationSettings\n'
+        '         isEnabled = "No">\n'
+        '      </MetalAPIValidationSettings>\n'
+        '   </LaunchAction>',
+    'iOS launch action closing tag',
+  );
+  await scheme.writeAsString(schemeSource);
   await File.fromUri(
     destination.uri.resolve('ios/Runner/Runner.entitlements'),
   ).writeAsString('''
@@ -1001,7 +1025,7 @@ Future<void> _writeAppConfiguration(
   final file = File.fromUri(destination.uri.resolve('config/app.json'));
   await file.parent.create(recursive: true);
   await file.writeAsString(
-    '${_encoder.convert({'APP_NAME': config.displayName, 'API_BASE_URL': config.apiBaseUrl, 'INTERNET_PROBE_URL': config.internetProbeUrl, 'INTERNET_PROBE_EXPECTED_STATUS_CODE': config.expectedProbeStatusCode, 'NETWORK_TIMEOUT_SECONDS': 20, 'ENABLE_NETWORK_LOGGING': false, 'ENABLE_INTERNET_STATUS_BANNER': true, 'ENABLE_APP_UPDATE': config.updatesEnabled, 'APP_UPDATE_TYPE': config.updateType, 'APP_UPDATE_ANDROID_ID': config.updateAndroidId, 'APP_UPDATE_IOS_ID': config.updateIosId, 'APP_UPDATE_STORE_COUNTRY': config.storeCountry, 'APP_UPDATE_TEST_VERSION': '', 'DEFAULT_LOCALE': config.defaultLocale})}\n',
+    '${_encoder.convert({'APP_NAME': config.displayName, 'API_BASE_URL': config.apiBaseUrl, 'INTERNET_PROBE_URL': config.internetProbeUrl, 'INTERNET_PROBE_EXPECTED_STATUS_CODE': config.expectedProbeStatusCode, 'NETWORK_TIMEOUT_SECONDS': 20, 'UPLOAD_SEND_TIMEOUT_SECONDS': 5400, 'UPLOAD_RECEIVE_TIMEOUT_SECONDS': 60, 'ENABLE_NETWORK_LOGGING': false, 'ENABLE_INTERNET_STATUS_BANNER': true, 'ENABLE_APP_UPDATE': config.updatesEnabled, 'APP_UPDATE_TYPE': config.updateType, 'APP_UPDATE_ANDROID_ID': config.updateAndroidId, 'APP_UPDATE_IOS_ID': config.updateIosId, 'APP_UPDATE_STORE_COUNTRY': config.storeCountry, 'APP_UPDATE_TEST_VERSION': '', 'DEFAULT_LOCALE': config.defaultLocale})}\n',
   );
 }
 
@@ -1026,6 +1050,12 @@ App configuration lives in `config/app.json`. Supply that define file for every
 run or build. It contains public client configuration; never place secrets in
 Dart defines. An empty API URL leaves the backend unconfigured.
 
+Ordinary requests use `NETWORK_TIMEOUT_SECONDS` (20 seconds). Multipart file
+uploads use `UPLOAD_SEND_TIMEOUT_SECONDS` (5400 seconds) and
+`UPLOAD_RECEIVE_TIMEOUT_SECONDS` (60 seconds), while the connection timeout
+stays unchanged. Explicit request timeouts that differ from the ordinary
+default are preserved. Upload APIs and processing remain app-specific.
+
 Internet checks, the offline banner, saved language/theme selection, and app
 updates are included. Languages are English (`en`), Indonesian (`id`), and
 Chinese (`zh`). Store update checks are ${config.updatesEnabled ? 'enabled' : 'disabled'}.
@@ -1044,6 +1074,11 @@ Home-to-Settings navigation flow. The generated Android activity includes the
 
 Shared media fields, image display/viewing, avatars, and selection presets are
 included. Native camera/gallery/file selection is ${config.mediaEnabled ? 'enabled' : 'disabled'}.
+Failed network images support automatic and connection-recovery retries. Their
+fallback remains visible until a retry successfully decodes an image.
+Tap retry is disabled by default. Set `enableTapRetry: true` on
+`AppNetworkImage`, `AppImage`, or `AppAvatar` to opt in where needed.
+Editable avatars always preserve `onEdit`.
 ${config.mediaEnabled ? 'The image_picker, file_selector, and video_player integrations and iOS photo library/camera/microphone descriptions are included. Review ios/Runner/Info.plist wording for the actual features before release. Android uses the system pickers without extra storage, camera, or microphone permissions.' : 'Media plugins and their platform adapter are omitted; the gallery shows unavailable selection controls. To opt in when creating another app, set mediaEnabled to true in the generator settings.'}
 Uploads, storage APIs, advanced editing, and server-side validation belong to
 this app. Generated media choices are source configuration, not runtime flags.
@@ -1063,6 +1098,10 @@ Native signing, store registration, icons, Firebase/OAuth, deep links, and any
 additional permissions are configured independently for this app. iOS builds
 require macOS/Xcode. HTTPS is the default; HTTP development endpoints need
 explicit native security configuration.
+
+The shared iOS Runner scheme explicitly disables Metal API validation during
+debug launches. Schemes duplicated from Runner inherit that setting; enable
+it in Xcode when diagnosing Metal rendering issues.
 
 Dependency resolution and analysis are separate from native builds and device
 validation. The generator does not build an app or run tests. It does not

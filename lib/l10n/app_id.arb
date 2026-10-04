@@ -1,6 +1,7 @@
 {
   "@@locale": "id",
   "mediaImageUnavailable": "Gambar tidak tersedia",
+  "mediaRetryImage": "Coba muat gambar lagi",
   "mediaEditAvatar": "Ubah foto profil",
   "mediaImagePosition": "Gambar {current} dari {total}",
   "mediaPreviousImage": "Gambar sebelumnya",
@@ -114,7 +115,7 @@
   "demoDocuments": "Dokumen",
   "demoDocumentsHint": "File PDF atau teks, maksimal 3 item dan 10 MiB per file.",
   "demoNetworkImage": "Gambar jaringan & penampil",
-  "demoNetworkImageHint": "Masukkan URL gambar HTTPS untuk mencoba pemuatan, tampilan cadangan, dan zoom layar penuh. Permintaan dimulai saat Anda memilih Muat gambar.",
+  "demoNetworkImageHint": "Masukkan URL gambar HTTPS untuk mencoba pemuatan dan zoom layar penuh. Gambar yang gagal dimuat akan dicoba ulang secara otomatis dan saat koneksi pulih. Permintaan dimulai saat Anda memilih Muat gambar.",
   "demoImageUrl": "URL gambar",
   "demoImageUrlError": "Masukkan URL HTTPS yang valid.",
   "demoLoadImage": "Muat gambar",

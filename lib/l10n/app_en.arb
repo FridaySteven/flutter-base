@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "mediaImageUnavailable": "Image unavailable",
+  "mediaRetryImage": "Retry image",
   "mediaEditAvatar": "Change profile photo",
   "mediaImagePosition": "Image {current} of {total}",
   "@mediaImagePosition": {
@@ -159,7 +160,7 @@
   "demoDocuments": "Documents",
   "demoDocumentsHint": "PDF or text files, up to 3 items and 10 MiB per file.",
   "demoNetworkImage": "Network image & viewer",
-  "demoNetworkImageHint": "Enter an HTTPS image URL to try loading, fallback, and full-screen zoom. Requests start only when you select Load image.",
+  "demoNetworkImageHint": "Enter an HTTPS image URL to try loading and full-screen zoom. Failed images retry automatically and when the connection returns. Requests start when you select Load image.",
   "demoImageUrl": "Image URL",
   "demoImageUrlError": "Enter a valid HTTPS URL.",
   "demoLoadImage": "Load image",

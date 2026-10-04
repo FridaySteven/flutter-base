@@ -12,6 +12,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get mediaImageUnavailable => 'Gambar tidak tersedia';
 
   @override
+  String get mediaRetryImage => 'Coba muat gambar lagi';
+
+  @override
   String get mediaEditAvatar => 'Ubah foto profil';
 
   @override
@@ -385,7 +388,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get demoNetworkImageHint =>
-      'Masukkan URL gambar HTTPS untuk mencoba pemuatan, tampilan cadangan, dan zoom layar penuh. Permintaan dimulai saat Anda memilih Muat gambar.';
+      'Masukkan URL gambar HTTPS untuk mencoba pemuatan dan zoom layar penuh. Gambar yang gagal dimuat akan dicoba ulang secara otomatis dan saat koneksi pulih. Permintaan dimulai saat Anda memilih Muat gambar.';
 
   @override
   String get demoImageUrl => 'URL gambar';

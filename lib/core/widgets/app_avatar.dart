@@ -12,6 +12,7 @@ final class AppAvatar extends StatelessWidget {
     this.size = AppComponentSizes.avatarMedium,
     this.onEdit,
     this.editTooltip,
+    this.enableTapRetry = false,
     super.key,
   }) : assert(size > 0);
 
@@ -20,6 +21,12 @@ final class AppAvatar extends StatelessWidget {
   final double size;
   final VoidCallback? onEdit;
   final String? editTooltip;
+
+  /// Whether a failed network avatar handles taps to retry when not editable.
+  ///
+  /// Defaults to false, and [onEdit] always takes precedence. Automatic and
+  /// connection-recovery retries remain enabled.
+  final bool enableTapRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +48,7 @@ final class AppAvatar extends StatelessWidget {
           source: source,
           width: size,
           height: size,
+          enableTapRetry: enableTapRetry && onEdit == null,
           fallback: ColoredBox(
             color: colors.primaryContainer,
             child: Center(

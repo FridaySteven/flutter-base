@@ -106,6 +106,12 @@ abstract class AppLocalizations {
   /// **'Image unavailable'**
   String get mediaImageUnavailable;
 
+  /// No description provided for @mediaRetryImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry image'**
+  String get mediaRetryImage;
+
   /// No description provided for @mediaEditAvatar.
   ///
   /// In en, this message translates to:
@@ -787,7 +793,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoNetworkImageHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter an HTTPS image URL to try loading, fallback, and full-screen zoom. Requests start only when you select Load image.'**
+  /// **'Enter an HTTPS image URL to try loading and full-screen zoom. Failed images retry automatically and when the connection returns. Requests start when you select Load image.'**
   String get demoNetworkImageHint;
 
   /// No description provided for @demoImageUrl.

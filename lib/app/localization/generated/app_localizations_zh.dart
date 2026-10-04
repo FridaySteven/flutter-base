@@ -12,6 +12,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaImageUnavailable => '图片不可用';
 
   @override
+  String get mediaRetryImage => '重新加载图片';
+
+  @override
   String get mediaEditAvatar => '更换头像';
 
   @override
@@ -366,7 +369,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get demoNetworkImageHint =>
-      '输入 HTTPS 图片地址，体验加载、默认占位与全屏缩放。仅在点击加载图片后发起请求。';
+      '输入 HTTPS 图片地址，体验加载与全屏缩放。图片加载失败后会自动重试，网络恢复时也会重试。点击加载图片后开始请求。';
 
   @override
   String get demoImageUrl => '图片地址';

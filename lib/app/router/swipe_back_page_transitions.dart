@@ -14,8 +14,9 @@ export 'swipe_back_gesture_region.dart' show SwipeBackGestureRegion;
 /// Cupertino page transitions with a finger-driven dismissal across the page.
 ///
 /// Ordinary pages dismiss toward the leading edge's opposite side; fullscreen
-/// dialogs dismiss downward. Platform back and button-driven transitions retain
-/// their normal animation. Popup routes, such as bottom sheets, are unaffected.
+/// dialogs dismiss downward. The previous page stays still during a swipe.
+/// Platform back and button-driven transitions retain their normal animation.
+/// Popup routes, such as bottom sheets, are unaffected.
 class SwipeBackPageTransitionsBuilder extends PageTransitionsBuilder {
   const SwipeBackPageTransitionsBuilder();
 
@@ -570,9 +571,9 @@ class _SwipeBackTransitionState<T> extends State<_SwipeBackTransition<T>>
       final primary = widget.plainBottomTransition || linear
           ? widget.animation
           : _bottomPrimaryCurve;
-      final secondary = widget.plainBottomTransition
+      final secondary = widget.plainBottomTransition || linear
           ? kAlwaysDismissedAnimation
-          : (linear ? widget.secondaryAnimation : _bottomSecondaryCurve);
+          : _bottomSecondaryCurve;
       transition = SlideTransition(
         position: Tween<Offset>(
           begin: Offset.zero,
@@ -591,7 +592,11 @@ class _SwipeBackTransitionState<T> extends State<_SwipeBackTransition<T>>
     } else {
       transition = CupertinoPageTransition(
         primaryRouteAnimation: widget.animation,
-        secondaryRouteAnimation: widget.secondaryAnimation,
+        // The navigator keeps the gesture active through release settlement,
+        // so the revealed page stays fixed until dismissal or cancellation ends.
+        secondaryRouteAnimation: linear
+            ? kAlwaysDismissedAnimation
+            : widget.secondaryAnimation,
         linearTransition: linear,
         child: decoratedChild,
       );

@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../app/localization/generated/app_localizations.dart';
 import '../media/app_image_source.dart';
+import 'app_network_image.dart';
 
-/// Shared local, memory and network image presentation with bounded thumbnails.
+/// Shared images with bounded thumbnails and recoverable network failures.
 final class AppImage extends StatelessWidget {
   const AppImage({
     this.source,
@@ -15,6 +16,7 @@ final class AppImage extends StatelessWidget {
     this.semanticLabel,
     this.fallback,
     this.cacheWidth,
+    this.enableTapRetry = false,
     super.key,
   });
 
@@ -25,6 +27,12 @@ final class AppImage extends StatelessWidget {
   final String? semanticLabel;
   final Widget? fallback;
   final int? cacheWidth;
+
+  /// Whether a failed network image handles taps to retry.
+  ///
+  /// Defaults to false so ancestors can handle taps. Automatic and
+  /// connection-recovery retries remain enabled. Local images are unaffected.
+  final bool enableTapRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -55,22 +63,46 @@ final class AppImage extends StatelessWidget {
         (logicalWidth != null && logicalWidth.isFinite && logicalWidth > 0
             ? (logicalWidth * MediaQuery.devicePixelRatioOf(context)).ceil()
             : null);
+    Widget errorBuilder(
+      BuildContext context,
+      Object error,
+      StackTrace? stack,
+    ) => SizedBox(width: width, height: height, child: placeholder);
+    Widget frameBuilder(
+      BuildContext context,
+      Widget child,
+      int? frame,
+      bool synchronous,
+    ) {
+      if (synchronous || frame != null) return child;
+      return SizedBox(
+        width: width,
+        height: height,
+        child: const Center(child: CircularProgressIndicator.adaptive()),
+      );
+    }
+
+    if (image case AppNetworkImageSource(:final url)) {
+      return AppNetworkImage(
+        imageUrl: url,
+        cacheWidth: decodeWidth,
+        width: width,
+        height: height,
+        fit: fit,
+        semanticLabel: semanticLabel,
+        enableTapRetry: enableTapRetry,
+        errorBuilder: errorBuilder,
+        frameBuilder: frameBuilder,
+      );
+    }
     return Image(
       image: ResizeImage.resizeIfNeeded(decodeWidth, null, provider),
       width: width,
       height: height,
       fit: fit,
       semanticLabel: semanticLabel,
-      errorBuilder: (_, _, _) =>
-          SizedBox(width: width, height: height, child: placeholder),
-      frameBuilder: (_, child, frame, synchronous) {
-        if (synchronous || frame != null) return child;
-        return SizedBox(
-          width: width,
-          height: height,
-          child: const Center(child: CircularProgressIndicator.adaptive()),
-        );
-      },
+      errorBuilder: errorBuilder,
+      frameBuilder: frameBuilder,
     );
   }
 }

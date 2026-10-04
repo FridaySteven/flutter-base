@@ -154,6 +154,8 @@ This is a different file from `flutter-base/new_project.json`: the first file co
 | `APP_UPDATE_STORE_COUNTRY` | Country of the intended App Store listing, such as `my`. |
 | `APP_UPDATE_TEST_VERSION` | Leave empty for normal use. |
 | `ENABLE_NETWORK_LOGGING` | Keep `false` for release. |
+| `NETWORK_TIMEOUT_SECONDS` | Ordinary request and connection timeout, default `20` seconds. |
+| `UPLOAD_SEND_TIMEOUT_SECONDS` / `UPLOAD_RECEIVE_TIMEOUT_SECONDS` | Multipart file upload send/receive timeouts, default `5400` / `60` seconds. |
 
 Save it. The later run/build command must include `--dart-define-from-file=config/app.json`; these settings are compiled into the app. Restart with that command after changing them.
 
@@ -247,6 +249,11 @@ Edit each file. Use `Shop App Staging` and your staging API URL in the first; us
 **File: `android/app/build.gradle.kts`.** Inside the existing `android { ... }`, add:
 
 ```kotlin
+buildFeatures {
+    // AGP 9 requires generated resource values to be enabled for resValue.
+    resValues = true
+}
+
 flavorDimensions += "environment"
 productFlavors {
     create("staging") {
@@ -292,7 +299,7 @@ If you are still on Windows, complete this Mac subsection before Step 8.3. Keep 
    | `Profile-staging` | `Profile-production` | `Release.xcconfig` |
    | `Release-staging` | `Release-production` | `Release.xcconfig` |
 
-2. Under **Product → Scheme → Manage Schemes**, duplicate the existing **Runner** scheme twice. Name the copies `staging` and `production`, and mark both **Shared**. Duplicating preserves the generated Flutter prepare pre-action and debugger settings.
+2. Under **Product → Scheme → Manage Schemes**, duplicate the existing **Runner** scheme twice. Name the copies `staging` and `production`, and mark both **Shared**. Duplicating preserves the generated Flutter prepare pre-action and debugger settings, including disabled Metal API validation. Enable that diagnostic in Xcode when investigating Metal rendering issues.
 3. Edit each scheme: Run/Test/Analyze use its Debug configuration; Profile uses its Profile configuration; Archive uses its Release configuration.
 4. Under **Runner target → Build Settings**, set `PRODUCT_BUNDLE_IDENTIFIER` to `com.company.shop.staging` for staging configurations and `com.company.shop` for production. Give RunnerTests matching unique test bundle IDs.
 5. Add a user-defined build setting `APP_DISPLAY_NAME` for each configuration. Use `Shop App Staging` or `Shop App`; set ordinary Debug/Profile/Release too. In `ios/Runner/Info.plist`, set the value of `CFBundleDisplayName` to `$(APP_DISPLAY_NAME)`.

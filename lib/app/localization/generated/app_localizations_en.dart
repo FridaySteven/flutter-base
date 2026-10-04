@@ -12,6 +12,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaImageUnavailable => 'Image unavailable';
 
   @override
+  String get mediaRetryImage => 'Retry image';
+
+  @override
   String get mediaEditAvatar => 'Change profile photo';
 
   @override
@@ -388,7 +391,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoNetworkImageHint =>
-      'Enter an HTTPS image URL to try loading, fallback, and full-screen zoom. Requests start only when you select Load image.';
+      'Enter an HTTPS image URL to try loading and full-screen zoom. Failed images retry automatically and when the connection returns. Requests start when you select Load image.';
 
   @override
   String get demoImageUrl => 'Image URL';

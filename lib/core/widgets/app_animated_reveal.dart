@@ -25,7 +25,11 @@ final class AppAnimatedReveal extends StatefulWidget {
   /// when scrolling back to a recreated list item.
   final bool animateInitially;
 
-  /// Called after a fully revealed frame, including when visible content changes.
+  /// Called once after each reveal has painted a fully revealed frame.
+  ///
+  /// Give [child] a new key to report a content replacement while already
+  /// visible. Rebuilding the same keyed or unkeyed content, or replacing this
+  /// callback, does not report it again.
   final VoidCallback? onShown;
 
   @override
@@ -41,6 +45,7 @@ final class _AppAnimatedRevealState extends State<AppAnimatedReveal>
   Widget? _retainedChild;
   bool _reduceMotion = false;
   bool _exposureScheduled = false;
+  bool _exposureReported = false;
 
   bool get _visible => widget.child != null;
 
@@ -77,6 +82,9 @@ final class _AppAnimatedRevealState extends State<AppAnimatedReveal>
     _controller
       ..duration = widget.duration
       ..reverseDuration = widget.reverseDuration;
+    if (!_visible || oldWidget.child?.key != widget.child?.key) {
+      _exposureReported = false;
+    }
     if (_visible) _retainedChild = widget.child;
     _animateVisibility();
   }
@@ -101,13 +109,18 @@ final class _AppAnimatedRevealState extends State<AppAnimatedReveal>
   }
 
   void _scheduleExposure() {
-    if (_exposureScheduled || widget.onShown == null) return;
+    if (_exposureScheduled || _exposureReported || widget.onShown == null) {
+      return;
+    }
     _exposureScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _exposureScheduled = false;
-      if (mounted && _visible && _controller.isCompleted) {
-        widget.onShown?.call();
-      }
+      if (!mounted || !_visible || !_controller.isCompleted) return;
+      final onShown = widget.onShown;
+      if (_exposureReported || onShown == null) return;
+      // Mark delivery first: the callback may synchronously rebuild its owner.
+      _exposureReported = true;
+      onShown();
     });
   }
 
