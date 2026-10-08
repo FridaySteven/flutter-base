@@ -6,6 +6,8 @@ The copied foundation already includes app update checks, internet checks and th
 
 **Reading order:** Steps 1–7 create and configure the app; Steps 8–11 add Firebase notifications and iOS setup; Step 12 prepares Android signing; Step 13 covers other optional integrations; Step 14 contains analysis and launch commands. Step 6 is only for staging/production flavors. Every iOS app needs the general setup in 10.1 and 10.4, even without Firebase.
 
+For the complete native release baseline used in Aione, also follow the skill's [native setup and development profiles](skills/create-flutter-project-from-base/references/native-setup.md), [Android signing and release setup](skills/create-flutter-project-from-base/references/android-release.md), and [iOS release setup](skills/create-flutter-project-from-base/references/ios-release.md). These extend the general guide with the tested toolchain, flavor-specific CocoaPods includes, project-local private keystore layout, shrinking/symbols, and reusable archive/verification scripts. Apply the new app's identities and credentials; this work remains a step after the generator.
+
 ## Locations used in this guide
 
 | Item | Example location/value |

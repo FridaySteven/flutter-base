@@ -218,6 +218,8 @@ Example request:
 
 The skill reads the current README and generator help, checks the supplied details, runs a dry-run, creates the project when authorized, and reports the actual validation results. It preserves the chosen destination and does not overwrite an existing project.
 
+For a complete native setup or the same setup as Aione, the skill also includes [native flavors and development profiles](skills/create-flutter-project-from-base/references/native-setup.md), [Android keystore and release setup](skills/create-flutter-project-from-base/references/android-release.md), and [iOS signing and archive preparation](skills/create-flutter-project-from-base/references/ios-release.md), with portable iOS release scripts. These steps run in the new app after generation; the generator itself still creates the fresh scaffold without credentials or release builds. Replace the example identities and use the new app's own signing material.
+
 ## Routine maintenance
 
 Use FVM from the project being changed. After localization or generated model/router changes, regenerate the relevant files and run analysis:
