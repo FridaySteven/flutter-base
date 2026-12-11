@@ -185,7 +185,7 @@ Keep backend response mapping and business entities in the new app's feature lay
 
 ## Reuse navigation and refresh interactions
 
-The starter keeps Home and a pushed Settings page. Home pulls to refresh the connection and uses Android double-back; Settings saves the interactive swipe-back preference. `BaseApp` installs the status-bar host once above the navigator and provides gesture settings for every route. Android/iOS Material routes use shared Cupertino-style transitions, including when the interactive option is off; the option enables the expanded finger-following gesture.
+The starter keeps Home and a pushed Settings page. Home pulls to refresh the connection and uses Android double-back; Settings saves the interactive swipe-back preference. `BaseApp` installs the status-bar host once above the navigator and provides gesture settings for every route. `AppRouter` builds AutoRoute pages through the Flutter Material route adapter so Settings, nested tab stacks, and directly pushed pages share `AppTheme`'s transition builders. Android/iOS Material routes use shared Cupertino-style transitions, including when the interactive option is off; the option enables the expanded finger-following gesture.
 
 | Component | Use |
 | --- | --- |

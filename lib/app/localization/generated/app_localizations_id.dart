@@ -873,7 +873,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get galleryFeedbackConnectivityHint =>
-      'Status memeriksa dan online tidak menampilkan banner. Beralih ke online setelah status tidak tersedia menampilkan toast pemulihan. Menonaktifkan gate menyembunyikan banner.';
+      'Status memeriksa dan online tidak menampilkan banner. Koneksi pertama tidak menampilkan toast. Setelah online, pilih status tidak tersedia lalu online lagi untuk melihat toast pemulihan. Menonaktifkan gate menyembunyikan banner.';
 
   @override
   String get galleryMotionTitle => 'Tampilkan animasi · AppAnimatedReveal';

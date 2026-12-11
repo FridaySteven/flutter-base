@@ -312,7 +312,7 @@
   "galleryFeedbackConnectionFailed": "Koneksi gagal",
   "galleryFeedbackBannerEnabled": "Aktifkan gate banner",
   "galleryFeedbackSampleContent": "Konten halaman tetap tersedia.",
-  "galleryFeedbackConnectivityHint": "Status memeriksa dan online tidak menampilkan banner. Beralih ke online setelah status tidak tersedia menampilkan toast pemulihan. Menonaktifkan gate menyembunyikan banner.",
+  "galleryFeedbackConnectivityHint": "Status memeriksa dan online tidak menampilkan banner. Koneksi pertama tidak menampilkan toast. Setelah online, pilih status tidak tersedia lalu online lagi untuk melihat toast pemulihan. Menonaktifkan gate menyembunyikan banner.",
   "galleryMotionTitle": "Tampilkan animasi · AppAnimatedReveal",
   "galleryMotionDescription": "Bandingkan arah dan animasi awal. Konten tetap terpasang hingga animasi keluar selesai.",
   "galleryMotionVisible": "Tampilkan konten",

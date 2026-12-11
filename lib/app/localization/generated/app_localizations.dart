@@ -1663,7 +1663,7 @@ abstract class AppLocalizations {
   /// No description provided for @galleryFeedbackConnectivityHint.
   ///
   /// In en, this message translates to:
-  /// **'Checking and online states have no banner. Going online after an unavailable state shows the recovery toast. Turning the gate off hides the banner.'**
+  /// **'Checking and online states have no banner. The first connection is silent. After going online, choose an unavailable state and then online again to preview the recovery toast. Turning the gate off hides the banner.'**
   String get galleryFeedbackConnectivityHint;
 
   /// No description provided for @galleryMotionTitle.

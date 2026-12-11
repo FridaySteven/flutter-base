@@ -5,13 +5,17 @@ import '../../features/component_gallery/presentation/screens/component_gallery_
 import '../../features/component_gallery/presentation/screens/gallery_navigation_pages.dart';
 import '../../features/home/presentation/screens/home_page.dart';
 import '../../features/settings/presentation/screens/settings_page.dart';
+import 'interactive_slide_push.dart';
 
 part 'app_router.gr.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'Page,Route')
 final class AppRouter extends RootStackRouter {
+  // AutoRoute's material_ui routes read a separate theme. Flutter's Material
+  // route adapter keeps AppTheme's swipe transitions active in every stack.
   @override
-  RouteType get defaultRouteType => const RouteType.material();
+  RouteType get defaultRouteType =>
+      RouteType.custom(customRouteBuilder: _buildAppRoute);
 
   @override
   List<AutoRoute> get routes => [
@@ -52,3 +56,9 @@ final class AppRouter extends RootStackRouter {
     RedirectRoute(path: '*', redirectTo: '/'),
   ];
 }
+
+Route<T> _buildAppRoute<T>(
+  BuildContext context,
+  Widget child,
+  AutoRoutePage<T> page,
+) => InteractiveSlidePushRoute<T>(page: page, child: child);

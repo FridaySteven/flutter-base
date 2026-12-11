@@ -357,7 +357,7 @@
   "galleryFeedbackConnectionFailed": "Connection failed",
   "galleryFeedbackBannerEnabled": "Enable banner gate",
   "galleryFeedbackSampleContent": "Page content remains available.",
-  "galleryFeedbackConnectivityHint": "Checking and online states have no banner. Going online after an unavailable state shows the recovery toast. Turning the gate off hides the banner.",
+  "galleryFeedbackConnectivityHint": "Checking and online states have no banner. The first connection is silent. After going online, choose an unavailable state and then online again to preview the recovery toast. Turning the gate off hides the banner.",
   "galleryMotionTitle": "Animated reveal · AppAnimatedReveal",
   "galleryMotionDescription": "Compare reveal alignment and initial animation. Hide keeps the content mounted until its exit finishes.",
   "galleryMotionVisible": "Show content",

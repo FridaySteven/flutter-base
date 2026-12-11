@@ -876,7 +876,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryFeedbackConnectivityHint =>
-      'Checking and online states have no banner. Going online after an unavailable state shows the recovery toast. Turning the gate off hides the banner.';
+      'Checking and online states have no banner. The first connection is silent. After going online, choose an unavailable state and then online again to preview the recovery toast. Turning the gate off hides the banner.';
 
   @override
   String get galleryMotionTitle => 'Animated reveal · AppAnimatedReveal';

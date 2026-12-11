@@ -312,7 +312,7 @@
   "galleryFeedbackConnectionFailed": "连接失败",
   "galleryFeedbackBannerEnabled": "启用横幅开关",
   "galleryFeedbackSampleContent": "页面内容仍然可用。",
-  "galleryFeedbackConnectivityHint": "检查中和在线状态不显示横幅。从不可用状态切换为在线会显示恢复提示。关闭开关会隐藏横幅。",
+  "galleryFeedbackConnectivityHint": "检查中和在线状态不显示横幅。首次连接不会显示提示。先切换为在线，再选择不可用状态，然后重新切换为在线，即可预览恢复提示。关闭开关会隐藏横幅。",
   "galleryMotionTitle": "动画展开 · AppAnimatedReveal",
   "galleryMotionDescription": "比较展开方向和初始动画。隐藏时，内容会保留到退出动画结束。",
   "galleryMotionVisible": "显示内容",

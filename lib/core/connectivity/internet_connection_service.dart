@@ -52,6 +52,8 @@ final class InternetConnectionService {
 
   InternetConnectionStatus get currentStatus => _currentStatus;
 
+  /// Status changes, including fresh offline confirmations from native events
+  /// and failed-request checks even when the cached status is already offline.
   Stream<InternetConnectionStatus> get statusStream => _controller.stream;
 
   void start() {
@@ -66,12 +68,14 @@ final class InternetConnectionService {
   }
 
   /// A failed service check is advisory; only the device can confirm offline.
-  Future<InternetConnectionStatus> checkNow() async {
-    if (_disposed) return _currentStatus;
+  ///
+  /// Returns null if disposed or superseded, since no result was confirmed.
+  Future<InternetConnectionStatus?> checkNow() async {
+    if (_disposed) return null;
     _debounceTimer?.cancel();
     final checkVersion = ++_checkVersion;
     final connectivityResult = await _readConnectivity();
-    if (_disposed || checkVersion != _checkVersion) return _currentStatus;
+    if (_disposed || checkVersion != _checkVersion) return null;
     if (_hasNoNetwork(connectivityResult)) {
       _emit(InternetConnectionStatus.offline);
       return _currentStatus;
@@ -79,7 +83,7 @@ final class InternetConnectionService {
 
     _emit(InternetConnectionStatus.checking);
     final reachability = await _probeApi();
-    if (_disposed || checkVersion != _checkVersion) return _currentStatus;
+    if (_disposed || checkVersion != _checkVersion) return null;
     _emit(switch (reachability) {
       ApiReachability.reachable => InternetConnectionStatus.online,
       ApiReachability.serverUnavailable =>
@@ -101,7 +105,7 @@ final class InternetConnectionService {
     if (isOffline) {
       _checkVersion += 1;
       _debounceTimer?.cancel();
-      _emit(InternetConnectionStatus.offline);
+      _emit(InternetConnectionStatus.offline, confirmUnchanged: true);
     } else if (_currentStatus == InternetConnectionStatus.offline) {
       _checkVersion += 1;
       _emit(InternetConnectionStatus.checking);
@@ -155,7 +159,7 @@ final class InternetConnectionService {
     _checkVersion += 1;
     _debounceTimer?.cancel();
     if (_hasNoNetwork(result)) {
-      _emit(InternetConnectionStatus.offline);
+      _emit(InternetConnectionStatus.offline, confirmUnchanged: true);
       return;
     }
     if (_currentStatus == InternetConnectionStatus.offline) {
@@ -180,8 +184,8 @@ final class InternetConnectionService {
     }
   }
 
-  void _emit(InternetConnectionStatus status) {
-    if (_disposed || _currentStatus == status) return;
+  void _emit(InternetConnectionStatus status, {bool confirmUnchanged = false}) {
+    if (_disposed || (_currentStatus == status && !confirmUnchanged)) return;
     _currentStatus = status;
     if (!_controller.isClosed) {
       _controller.add(status);

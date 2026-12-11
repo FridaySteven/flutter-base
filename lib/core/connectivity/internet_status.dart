@@ -14,22 +14,32 @@ enum InternetConnectionStatus {
 }
 
 final class InternetState extends Equatable {
-  const InternetState({required this.status, required this.recoveryTick});
+  const InternetState({
+    required this.status,
+    required this.recoveryTick,
+    this.checkTick = 0,
+  });
 
   const InternetState.initial()
     : status = InternetConnectionStatus.checking,
-      recoveryTick = 0;
+      recoveryTick = 0,
+      checkTick = 0;
 
   final InternetConnectionStatus status;
   final int recoveryTick;
 
+  /// Notifies listeners when a check or native event confirms unchanged status.
+  final int checkTick;
+
   InternetState copyWith({
     InternetConnectionStatus? status,
     int? recoveryTick,
+    int? checkTick,
   }) {
     return InternetState(
       status: status ?? this.status,
       recoveryTick: recoveryTick ?? this.recoveryTick,
+      checkTick: checkTick ?? this.checkTick,
     );
   }
 
@@ -38,5 +48,5 @@ final class InternetState extends Equatable {
   bool get isOnline => status == InternetConnectionStatus.online;
 
   @override
-  List<Object?> get props => [status, recoveryTick];
+  List<Object?> get props => [status, recoveryTick, checkTick];
 }

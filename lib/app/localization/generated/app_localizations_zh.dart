@@ -831,7 +831,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get galleryFeedbackConnectivityHint =>
-      '检查中和在线状态不显示横幅。从不可用状态切换为在线会显示恢复提示。关闭开关会隐藏横幅。';
+      '检查中和在线状态不显示横幅。首次连接不会显示提示。先切换为在线，再选择不可用状态，然后重新切换为在线，即可预览恢复提示。关闭开关会隐藏横幅。';
 
   @override
   String get galleryMotionTitle => '动画展开 · AppAnimatedReveal';

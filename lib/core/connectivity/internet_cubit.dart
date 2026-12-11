@@ -19,9 +19,21 @@ class InternetCubit extends Cubit<InternetState> {
   final InternetConnectionService? _service;
   StreamSubscription<InternetConnectionStatus>? _subscription;
   bool _wasUnavailable = false;
+  int _checkRevision = 0;
 
   Future<void> checkNow() async {
-    await _service?.checkNow();
+    final service = _service;
+    if (service == null || isClosed) return;
+    final checkRevision = ++_checkRevision;
+    final confirmedStatus = await service.checkNow();
+    if (isClosed ||
+        checkRevision != _checkRevision ||
+        confirmedStatus == null) {
+      return;
+    }
+    // Explicit checks deduplicate offline results. A completed resume check
+    // still needs to tell the banner the outage persists in the foreground.
+    emit(state.copyWith(checkTick: state.checkTick + 1));
   }
 
   void _handleStatus(InternetConnectionStatus status) {
@@ -34,7 +46,16 @@ class InternetCubit extends Cubit<InternetState> {
       nextRecoveryTick += 1;
     }
 
-    emit(state.copyWith(status: status, recoveryTick: nextRecoveryTick));
+    // A fresh native event or failed-request check can confirm the same outage
+    // while superseding a pending resume check. Keep that confirmation visible.
+    final confirmsUnavailable = status == state.status && status.isUnavailable;
+    emit(
+      state.copyWith(
+        status: status,
+        recoveryTick: nextRecoveryTick,
+        checkTick: state.checkTick + (confirmsUnavailable ? 1 : 0),
+      ),
+    );
   }
 
   @override
